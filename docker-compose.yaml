@@ -38,7 +38,7 @@ services:
       image: mobidevpublisher/php:8.3
       restart: on-failure
       environment:
-        PHP_ENABLED_EXTENSIONS: "amqp apcu sodium redis zip pdo_pgsql gd gmp"
+        PHP_ENABLED_EXTENSIONS: "amqp apcu sodium redis zip pdo_pgsql pdo_mysql mysqli gd gmp"
         PHP_ALLOW_URL_FOPEN: "On"
         PHP_MAX_EXECUTION_TIME: 60
         PHP_MAX_INPUT_TIME: 60
@@ -138,6 +138,18 @@ services:
           - "laraveldbdata:/var/lib/postgresql/data"
       networks:
           - local
+    mysql:
+      image: mysql:8.0
+      restart: always
+      environment:
+        MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+        MYSQL_DATABASE: mysql_db
+        MYSQL_USER: mysql_user
+        MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      volumes:
+        - "mysqldata:/var/lib/mysql"
+      networks:
+        - local  
     adminer:
       image: adminer:4.8.1
       restart: always
@@ -158,4 +170,6 @@ volumes:
     laraveldbdata:
         driver: local
     redisdata:
+      driver: local
+    mysqldata:
       driver: local
